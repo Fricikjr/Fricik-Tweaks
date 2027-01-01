@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fricik Tweaks v7.0 — Max FPS. Zero Delay. Pure Performance.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020409;
+      --surface: #070c17;
+      --border: rgba(96, 165, 250, 0.25);
+      --blue: #2563eb;
+      --violet: #7c3aed;
+      --neon-blue: #60a5fa;
+      --neon-violet: #c084fc;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.22), transparent 44%),
+        radial-gradient(circle at 80% 18%, rgba(139, 92, 246, 0.16), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .glow-orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbPulse 9s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 420px; height: 420px;
+      background: rgba(37, 99, 235, 0.2);
+      top: 8%; left: -140px;
+    }
+    .orb-2 {
+      width: 460px; height: 460px;
+      background: rgba(124, 58, 237, 0.18);
+      bottom: 4%; right: -160px;
+      animation-delay: -4s;
+    }
+
+    @keyframes orbPulse {
+      from { transform: translate(0, 0) scale(0.96); opacity: 0.75; }
+      to   { transform: translate(26px, -22px) scale(1.1); opacity: 1; }
+    }
+
+    @keyframes enterGlow {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .enter {
+      opacity: 0;
+      animation: enterGlow 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .d1 { animation-delay: 0.08s; }
+    .d2 { animation-delay: 0.18s; }
+    .d3 { animation-delay: 0.28s; }
+    .d4 { animation-delay: 0.38s; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(2, 4, 9, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 6px 16px;
+      height: 60px;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: 0 0 28px rgba(59, 130, 246, 0.55), 0 0 46px rgba(124, 58, 237, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .logo-box:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 36px rgba(96, 165, 250, 0.8), 0 0 60px rgba(192, 132, 252, 0.45);
+    }
+    .logo-box img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .logo-fallback {
+      display: none;
+      color: #0b1324;
+      font-weight: 900;
+      font-size: 1.25rem;
+    }
+
+    .links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+    .links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+    .links a:hover {
+      color: #fff;
+      text-shadow: 0 0 14px rgba(96, 165, 250, 0.7);
+    }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 20px;
+      border-radius: 11px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.65);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(192, 132, 252, 0.85);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 86px auto 92px;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(7, 12, 23, 0.95);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #e9d5ff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.4);
+      margin-bottom: 26px;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 6.2vw, 4.7rem);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      text-shadow: 0 0 30px rgba(96, 165, 250, 0.28);
+    }
+
+    .neon-title {
+      background: linear-gradient(90deg, #93c5fd 0%, #c084fc 52%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 26px rgba(192, 132, 252, 0.65));
+      animation: titleGlow 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      from { filter: drop-shadow(0 0 18px rgba(96, 165, 250, 0.55)); }
+      to   { filter: drop-shadow(0 0 34px rgba(192, 132, 252, 0.9)); }
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 36px;
+      color: var(--muted);
+      font-size: 1.14rem;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 52px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 15px 30px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-neon {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.65), 0 0 50px rgba(124, 58, 237, 0.4);
+    }
+    .btn-neon:hover {
+      box-shadow: 0 0 42px rgba(96, 165, 250, 0.9), 0 0 70px rgba(192, 132, 252, 0.6);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 24px rgba(192, 132, 252, 0.35);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, var(--gold));
+      color: #050811;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.45);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .metric {
+      background: rgba(7, 12, 23, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .metric:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.35);
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.7rem;
+      color: #93c5fd;
+      text-shadow: 0 0 18px rgba(96, 165, 250, 0.55);
+    }
+    .metric span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    section {
+      position: relative;
+      z-index: 1;
+      max-width: 1140px;
+      margin: 0 auto 90px;
+      padding: 0 24px;
+    }
+
+    .sec-head {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      text-shadow: 0 0 22px rgba(96, 165, 250, 0.22);
+    }
+    .sec-head h2.big-title {
+      font-size: clamp(2.3rem, 4.4vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .sec-head p { color: var(--muted); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 34px rgba(139, 92, 246, 0.32);
+    }
+    .card .ico { font-size: 1.65rem; margin-bottom: 12px; display: block; }
+    .card .arrow {
+      display: inline-block;
+      color: var(--neon-violet);
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      text-shadow: 0 0 16px rgba(192, 132, 252, 0.7);
+      animation: arrowBounce 1.8s ease-in-out infinite;
+    }
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(5px); }
+    }
+    .card h3 { font-size: 1.14rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+
+    .toggle-wrap {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-top: 14px;
+    }
+    .toggle-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .toggle-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff;
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.6);
+    }
+
+    .pricing {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .plan {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.25s ease, border-color 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+    .plan:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 30px rgba(96, 165, 250, 0.22);
+    }
+    .plan.highlight {
+      border-color: rgba(245, 158, 11, 0.8);
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.18);
+    }
+    .plan .price { font-size: 2.25rem; font-weight: 900; margin: 10px 0 18px; }
+    .plan ul { list-style: none; margin-bottom: 24px; }
+    .plan li { margin-bottom: 10px; font-size: 0.95rem; }
+    .plan li.dim { color: #64748b; }
+
+    .dl-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 60;
+      background: #0c1528;
+      color: #f8fafc;
+      border: 1px solid rgba(96, 165, 250, 0.65);
+      box-shadow: 0 0 28px rgba(59, 130, 246, 0.45);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .dl-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer a { color: #93c5fd; text-decoration: none; margin: 0 10px; font-weight: 600; }
+
+    @media (max-width: 760px) {
+      .links { display: none; }
+      .metrics { grid-template-columns: 1fr; }
+      .logo-box { height: 50px; padding: 5px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" aria-label="Fricik Tweaks Home">
+        <span class="logo-box">
+          <img src="logo.jpg" alt="Fricik logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+          <span class="logo-fallback">Fricik</span>
+        </span>
+      </a>
+
+      <nav class="links">
+        <a href="#features">Features</a>
+        <a href="#editions">⚡ FREE vs PRO</a>
+        <a href="#setup">🚀 How It Works</a>
+        <a href="https://www.tiktok.com/@fricikk" target="_blank" rel="noopener">🎵 TikTok</a>
+      </nav>
+
+      <!-- Replace DOWNLOAD_URL with your direct GitHub Releases asset link (e.g. .../releases/download/v7.0/FricikTweaks.zip) -->
+      <a href="https://github.com/fricik-tweaks/releases/releases/download/v7.0/FricikTweaks.zip" download class="nav-cta js-download">
+        ⬇ Download v7.0
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="pill enter d1">🔥 FRICIK TWEAKS V7.0 • WINDOWS 10 &amp; 11</div>
+      <h1 class="enter d2">
+        Max FPS. Zero Delay.<br>
+        <span class="neon-title">Pure Performance.</span>
+      </h1>
+      <p class="enter d3">
+        Instant tweaks, game boost profiles, and one-click recovery — built to make your PC feel noticeably faster.
+      </p>
+
+      <div class="actions enter d4">
+        <a href="https://github.com/fricik-tweaks/releases/releases/download/v7.0/FricikTweaks.zip" download class="btn btn-neon js-download">
+          ⚡ Download v7.0
+        </a>
+        <a href="#editions" class="btn btn-ghost">
+          💎 FREE vs PRO
+        </a>
+      </div>
+
+      <div class="metrics enter d4">
+        <div class="metric">
+          <strong>50+</strong>
+          <span>⚡ Tweaks</span>
+        </div>
+        <div class="metric">
+          <strong>1-Click</strong>
+          <span>🛡️ Restore</span>
+        </div>
+        <div class="metric">
+          <strong>PRO</strong>
+          <span>🔥 Boost Profiles</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="reveal">
+      <div class="sec-head">
+        <h2 class="big-title">What’s Inside</h2>
+        <p>Flip what you need and keep everything else clean.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="ico">🖥️</span>
+          <h3>GPU &amp; HAGS</h3>
+          <p>Faster graphics scheduling, lower frame latency, and automatic reboot prompts when needed.</p>
+        </div>
+        <div class="card">
+          <span class="ico">⚡</span>
+          <h3>Boost Profiles [PRO]</h3>
+          <p>Dedicated profiles for Fortnite, Valorant, CS2, Standoff 2, OBS Studio, and Discord.</p>
+        </div>
+        <div class="card">
+          <span class="ico">🛡️</span>
+          <h3>Snapshot Backup</h3>
+          <p>Save your current setup before tweaking and bring it back in one click.</p>
+        </div>
+        <div class="card">
+          <span class="ico">🖱️</span>
+          <h3>Input Response</h3>
+          <p>Snappier pointer feel, faster key repeat, and lower input queue buffering.</p>
+        </div>
+        <div class="card">
+          <span class="ico">🌐</span>
+          <h3>Network Tuning</h3>
+          <p>Less packet delay, cleaner routing defaults, and quick DNS flushes.</p>
+        </div>
+        <div class="card">
+          <span class="ico">🧹</span>
+          <h3>System Cleanup</h3>
+          <p>Clear temp files, shader caches, and crash leftovers without digging through folders.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="editions" class="reveal">
+      <div class="sec-head">
+        <h2>💎 FREE vs PRO</h2>
+        <div class="toggle-wrap" role="group" aria-label="Highlight edition">
+          <button type="button" class="toggle-btn active" data-focus="all">✨ Both</button>
+          <button type="button" class="toggle-btn" data-focus="free">🆓 FREE</button>
+          <button type="button" class="toggle-btn" data-focus="pro">👑 PRO</button>
+        </div>
+      </div>
+
+      <div class="pricing">
+        <div class="plan" id="plan-free">
+          <div>
+            <h3>🆓 FREE Edition</h3>
+            <div class="price">$0</div>
+            <ul>
+              <li>✅ Essential Windows &amp; GPU tweaks</li>
+              <li>✅ High Performance power plan</li>
+              <li>✅ Mouse &amp; Keyboard tuning</li>
+              <li>✅ Cleanup &amp; snapshot restore</li>
+              <li class="dim">🔒 Boost profiles</li>
+              <li class="dim">🔒 Apply All PRO Tweaks</li>
+            </ul>
+          </div>
+          <a href="https://github.com/fricik-tweaks/releases/releases/download/v7.0/FricikTweaks.zip" download class="btn btn-ghost js-download">
+            ⬇ Download FREE
+          </a>
+        </div>
+
+        <div class="plan highlight" id="plan-pro">
+          <div>
+            <h3>👑 PRO Edition</h3>
+            <div class="price">Key</div>
+            <ul>
+              <li>🔥 Everything in FREE Edition</li>
+              <li>⚡ Full PRO tweak library</li>
+              <li>⚡ One-click Apply All PRO Tweaks</li>
+              <li>🎮 Game &amp; OBS boost profiles</li>
+              <li>🚀 Deeper CPU, RAM &amp; input tuning</li>
+              <li>💬 Updates &amp; TikTok support</li>
+            </ul>
+          </div>
+          <a href="https://www.tiktok.com/@fricikk" target="_blank" rel="noopener" class="btn btn-gold">
+            🔑 Get PRO Key
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" class="reveal">
+      <div class="sec-head">
+        <h2>🚀 How It Works</h2>
+        <p>Takes less than a minute.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="arrow">➤</span>
+          <h3>Open Fricik Tweaks</h3>
+          <p>Launch the app and check your current optimization score.</p>
+        </div>
+        <div class="card">
+          <span class="arrow">➔</span>
+          <h3>Save a Backup</h3>
+          <p>Create a quick restore snapshot before big changes.</p>
+        </div>
+        <div class="card">
+          <span class="arrow">⚡</span>
+          <h3>Apply &amp; Reboot</h3>
+          <p>Toggle your tweaks and restart when the app asks for it.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Fricik Tweaks v7.0</p>
+    <p style="margin-top:8px;">
+      <a href="https://www.tiktok.com/@fricikk" target="_blank" rel="noopener">🎵 TikTok (@fricikk)</a>
+      <a href="https://github.com/fricik-tweaks/releases/releases" target="_blank" rel="noopener">📦 Releases</a>
+    </p>
+  </footer>
+
+  <div id="dl-toast" class="dl-toast" role="status" aria-live="polite">
+    ⬇ Starting Fricik Tweaks v7.0 download...
+  </div>
+
+  <script>
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) e.target.classList.add('show');
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    const freePlan = document.getElementById('plan-free');
+    const proPlan = document.getElementById('plan-pro');
+    document.querySelectorAll('.toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.toggle-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.dataset.focus;
+        freePlan.style.opacity = mode === 'pro' ? '0.45' : '1';
+        proPlan.style.opacity = mode === 'free' ? '0.45' : '1';
+      });
+    });
+
+    const toast = document.getElementById('dl-toast');
+    let toastTimer;
+    document.querySelectorAll('.js-download').forEach((link) => {
+      link.addEventListener('click', () => {
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+      });
+    });
+  </script>
+</body>
+</html>
